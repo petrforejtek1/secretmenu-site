@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seat View: see your view before you buy | Secret Menu build</title>
+<meta name="description" content="Tap any section of the arena and see the exact view from your seat before you buy the ticket. A Secret Menu build made with Claude and Higgsfield.">
+<link rel="canonical" href="https://getsecretmenu.ai/builds/seat-view/">
+<meta name="theme-color" content="#0b0614">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Secret Menu">
+<meta property="og:url" content="https://getsecretmenu.ai/builds/seat-view/">
+<meta property="og:title" content="Seat View: see your view before you buy">
+<meta property="og:description" content="Tap a section, see the exact view from that seat, then buy. A Secret Menu build.">
+<meta property="og:image" content="https://getsecretmenu.ai/builds/seat-view/img/s101.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="preload" href="/fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo";src:url("/fonts/archivo-wdth.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  /* Arena at night: plum-black room, hot-pink stage light, amber for the thing you are buying. */
+  --night:#0b0614; --panel:#150b25; --panel-2:#1d1033; --pink:#ff4fa3; --pink-deep:#c81d74; --amber:#ffc14d;
+  --text:#f7f0f6; --mute:rgba(247,240,246,.68); --faint:rgba(247,240,246,.42); --line:rgba(247,240,246,.1);
+  --font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--text);font:400 16px/1.5 var(--font)}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:12px;padding:12px 16px;height:56px}
+.bar .back{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--panel);text-decoration:none;font-weight:700}
+.bar h1{font:800 19px/1.1 var(--font);font-stretch:75%;letter-spacing:.005em}
+.bar small{display:block;font-weight:500;font-size:12.5px;font-stretch:100%;color:var(--mute)}
+.chip{margin-left:auto;flex:none;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,193,77,.5);color:var(--amber);font:700 11px/1 var(--font);letter-spacing:.02em}
+
+/* the app */
+.app{display:grid;gap:0}
+.view{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.view img.out{opacity:0}
+.view img.in{transform:scale(1.035)}
+.view .shade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(rgba(11,6,20,0),rgba(11,6,20,.85))}
+.view .label{position:absolute;left:14px;bottom:12px;right:110px}
+.view .label b{display:block;font:900 26px/1 var(--font);font-stretch:68%}
+.view .label span{display:block;margin-top:4px;font-size:13px;color:rgba(255,255,255,.8)}
+.price{position:absolute;right:12px;bottom:14px;padding:7px 11px 6px;border-radius:10px;background:var(--amber);color:#1a0d02;font:900 20px/1 var(--font);font-stretch:75%}
+.price small{font:600 11px/1 var(--font);font-stretch:100%;opacity:.75}
+.ai{position:absolute;left:12px;top:10px;padding:4px 8px;border-radius:6px;background:rgba(11,6,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:600 10.5px/1 var(--font);color:rgba(255,255,255,.85)}
+
+.facts{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}
+.facts li{padding:6px 10px;border-radius:999px;background:var(--panel);font-size:12.5px;color:var(--mute)}
+.facts li b{color:var(--text);font-weight:700}
+
+.mapwrap{padding:6px 16px 0}
+.maphead{display:flex;justify-content:space-between;align-items:baseline;margin:8px 2px 4px}
+.maphead h2{font:800 15px/1 var(--font);font-stretch:80%;letter-spacing:.01em;color:var(--mute)}
+.maphead p{font-size:12px;color:var(--faint)}
+svg.map{display:block;width:100%;height:auto}
+.sec{cursor:pointer}
+.sec rect{fill:rgba(255,79,163,.16);stroke:rgba(255,79,163,.55);stroke-width:1;transition:fill .25s,stroke .25s}
+.sec text{fill:var(--text);font:700 10px var(--font);pointer-events:none}
+.sec:hover rect{fill:rgba(255,79,163,.32)}
+.sec.on rect{fill:url(#selGrad);stroke:var(--amber);stroke-width:1.6;filter:url(#glow)}
+.sec.on text{fill:#1a0d02}
+.sold rect{fill:rgba(247,240,246,.05);stroke:rgba(247,240,246,.1)}
+.sold text{fill:rgba(247,240,246,.3);font:600 9px var(--font)}
+.sec:focus-visible{outline:none}
+.sec:focus-visible rect{stroke:var(--amber);stroke-width:2.4}
+
+/* buy bar */
+.buy{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(11,6,20,0),var(--night) 30%)}
+.qty{display:flex;align-items:center;border-radius:14px;background:var(--panel-2)}
+.qty button{width:40px;height:48px;border:0;background:none;font-size:22px;cursor:pointer}
+.qty output{min-width:18px;text-align:center;font-weight:800}
+.cta{flex:1;height:52px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--pink),#ff7a59);color:#fff;font:800 17px/1 var(--font);cursor:pointer;box-shadow:0 10px 28px -10px rgba(255,79,163,.8)}
+.cta:hover{filter:brightness(1.06)}
+
+/* ticket */
+.sheet{position:fixed;inset:0;display:grid;place-items:end center;background:rgba(5,2,10,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:10;padding:16px}
+.sheet[hidden]{display:none}
+.ticket{width:min(430px,100%);border-radius:22px;overflow:hidden;background:#f7f0f6;color:#170a24;box-shadow:0 30px 80px -20px rgba(255,79,163,.55);animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ticket .shot{position:relative;aspect-ratio:16/9}
+.ticket .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.ticket .shot span{position:absolute;left:12px;top:12px;padding:5px 9px;border-radius:999px;background:rgba(11,6,20,.7);color:#fff;font:700 11.5px/1 var(--font)}
+.tk{padding:16px 18px 6px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.tk h3{font:900 24px/1 var(--font);font-stretch:70%}
+.tk p{font-size:13px;color:#5b4a68}
+.tk .seat{grid-row:span 2;text-align:right;font:900 15px/1.2 var(--font);font-stretch:80%}
+.tk .seat b{display:block;font-size:30px;color:var(--pink-deep)}
+.perf{position:relative;height:18px;margin:8px 0;border-top:2px dashed rgba(23,10,36,.18)}
+.perf::before,.perf::after{content:"";position:absolute;top:-10px;width:20px;height:20px;border-radius:50%;background:rgba(5,2,10,.7)}
+.perf::before{left:-10px}.perf::after{right:-10px}
+.tk2{display:flex;align-items:center;gap:14px;padding:0 18px 18px}
+.code{flex:none;width:86px;height:86px;border-radius:10px;background:
+  repeating-linear-gradient(90deg,#170a24 0 3px,transparent 3px 5px,#170a24 5px 6px,transparent 6px 9px),
+  repeating-linear-gradient(0deg,#170a24 0 4px,transparent 4px 6px);background-blend-mode:normal;opacity:.85}
+.tk2 p{font-size:12.5px;line-height:1.45;color:#5b4a68}
+.tk2 p b{color:#170a24}
+.done{width:100%;height:48px;margin-top:12px;border:0;border-radius:12px;background:#170a24;color:#fff;font:800 16px/1 var(--font);cursor:pointer}
+
+/* below the app */
+.about{padding:40px 16px 56px;border-top:1px solid var(--line);margin-top:20px}
+.about h2{font:900 clamp(34px,4.4vw,52px)/.98 var(--font);font-stretch:66%;max-width:18ch;text-wrap:balance}
+.about p{margin-top:14px;color:var(--mute);max-width:38em}
+.steps{margin-top:24px;display:grid;gap:14px;counter-reset:n}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;counter-increment:n}
+.steps li::before{content:counter(n);grid-row:span 2;font:900 38px/.9 var(--font);font-stretch:62%;color:var(--pink)}
+.steps b{font:800 18px/1.2 var(--font);font-stretch:80%}
+.steps span{color:var(--mute);font-size:15px}
+.links{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+.links a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:800}
+.links .p{background:var(--amber);color:#1a0d02}
+.links .s{border:1px solid rgba(247,240,246,.3)}
+.fine{margin-top:22px;font-size:13px;color:var(--faint)}
+
+body.rec .about,body.rec .bar .back{display:none}
+
+@media (min-width:900px){
+  .page{width:min(1180px,100% - 48px);margin:0 auto}
+  .bar{padding:18px 0;height:auto}
+  .bar h1{font-size:26px}
+  .app{grid-template-columns:1.35fr 1fr;gap:28px;align-items:start}
+  .view{border-radius:22px;aspect-ratio:16/10.5}
+  .view .label b{font-size:38px}
+  .facts{padding:14px 0 0}
+  .side{position:sticky;top:20px;background:var(--panel);border-radius:22px;padding:8px 6px 6px}
+  .buy{position:static;background:none;padding:14px 10px 10px}
+  .about{padding:56px 0 72px}
+  .sheet{place-items:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <a class="back" href="/" aria-label="Back to Secret Menu">&lsaquo;</a>
+    <div><h1>Night Bloom Live</h1><small>Fri 12 Dec, 20:00 &middot; Harbor Arena</small></div>
+    <span class="chip">DEMO</span>
+  </header>
+
+  <main class="app">
+    <div class="main">
+      <figure class="view" aria-live="polite">
+        <img id="imgA" src="img/s101.jpg" alt="">
+        <img id="imgB" class="out" src="img/s101.jpg" alt="">
+        <div class="shade"></div>
+        <span class="ai">Demo venue &middot; AI-generated photo</span>
+        <figcaption class="label"><b id="vTitle">Section 101</b><span id="vSub">Lower tier, dead centre</span></figcaption>
+        <div class="price" id="vPrice">$169 <small>each</small></div>
+      </figure>
+      <ul class="facts" id="facts">
+        <li><b>24</b> seats left</li><li>Row F&ndash;K</li><li>Whole stage in view</li>
+      </ul>
+    </div>
+
+    <div class="side">
+      <div class="mapwrap">
+        <div class="maphead"><h2>Pick a section</h2><p>Grey sections are sold out</p></div>
+        <svg class="map" viewBox="0 0 360 262" role="group" aria-label="Arena map">
+          <defs>
+            <linearGradient id="stageGrad" x1="0" x2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffc14d"/></linearGradient>
+            <linearGradient id="selGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffc14d"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <radialGradient id="floorGlow" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ff4fa3" stop-opacity=".22"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect x="4" y="4" width="352" height="254" rx="56" fill="#120a20" stroke="rgba(247,240,246,.08)"/>
+          <rect x="96" y="44" width="168" height="134" rx="14" fill="url(#floorGlow)"/>
+          <rect x="118" y="12" width="124" height="28" rx="7" fill="url(#stageGrad)" filter="url(#glow)"/>
+          <text x="180" y="31" text-anchor="middle" fill="#1a0d02" style="font:900 11px Archivo,sans-serif;letter-spacing:.2em">STAGE</text>
+          <rect x="175" y="40" width="10" height="64" rx="3" fill="#ff4fa3" opacity=".55"/>
+
+          <g class="sec sold"><rect x="58" y="14" width="46" height="24" rx="6"/><text x="81" y="30" text-anchor="middle">VIP</text></g>
+          <g class="sec" data-id="vip" tabindex="0" role="button" aria-label="VIP suite"><rect x="256" y="14" width="46" height="24" rx="6"/><text x="279" y="30" text-anchor="middle">VIP</text></g>
+
+          <g class="sec" data-id="floor-a" tabindex="0" role="button" aria-label="Floor A, front"><rect x="104" y="48" width="152" height="54" rx="9"/><text x="140" y="79" text-anchor="middle">Floor A</text></g>
+          <g class="sec" data-id="floor-b" tabindex="0" role="button" aria-label="Floor B, back"><rect x="104" y="108" width="152" height="58" rx="9"/><text x="180" y="141" text-anchor="middle">Floor B</text></g>
+
+          <g class="sec sold"><rect x="56" y="48" width="40" height="38" rx="6"/><text x="76" y="71" text-anchor="middle">106</text></g>
+          <g class="sec" data-id="s105" tabindex="0" role="button" aria-label="Section 105, left side"><rect x="56" y="90" width="40" height="38" rx="6"/><text x="76" y="113" text-anchor="middle">105</text></g>
+          <g class="sec sold"><rect x="56" y="132" width="40" height="38" rx="6"/><text x="76" y="155" text-anchor="middle">104</text></g>
+          <g class="sec sold"><rect x="264" y="48" width="40" height="38" rx="6"/><text x="284" y="71" text-anchor="middle">107</text></g>
+          <g class="sec sold"><rect x="264" y="90" width="40" height="38" rx="6"/><text x="284" y="113" text-anchor="middle">108</text></g>
+          <g class="sec sold"><rect x="264" y="132" width="40" height="38" rx="6"/><text x="284" y="155" text-anchor="middle">109</text></g>
+
+          <g class="sec sold"><rect x="104" y="176" width="46" height="34" rx="6"/><text x="127" y="197" text-anchor="middle">103</text></g>
+          <g class="sec on" data-id="s101" tabindex="0" role="button" aria-label="Section 101, centre"><rect x="157" y="176" width="46" height="34" rx="6"/><text x="180" y="197" text-anchor="middle">101</text></g>
+          <g class="sec sold"><rect x="210" y="176" width="46" height="34" rx="6"/><text x="233" y="197" text-anchor="middle">102</text></g>
+
+          <g class="sec sold"><rect x="16" y="56" width="32" height="70" rx="6"/><text x="32" y="95" text-anchor="middle">206</text></g>
+          <g class="sec sold"><rect x="16" y="132" width="32" height="70" rx="6"/><text x="32" y="171" text-anchor="middle">205</text></g>
+          <g class="sec sold"><rect x="312" y="56" width="32" height="70" rx="6"/><text x="328" y="95" text-anchor="middle">215</text></g>
+          <g class="sec sold"><rect x="312" y="132" width="32" height="70" rx="6"/><text x="328" y="171" text-anchor="middle">216</text></g>
+          <g class="sec sold"><rect x="92" y="218" width="58" height="30" rx="6"/><text x="121" y="237" text-anchor="middle">211</text></g>
+          <g class="sec" data-id="s210" tabindex="0" role="button" aria-label="Section 210, upper tier"><rect x="155" y="218" width="50" height="30" rx="6"/><text x="180" y="237" text-anchor="middle">210</text></g>
+          <g class="sec sold"><rect x="210" y="218" width="58" height="30" rx="6"/><text x="239" y="237" text-anchor="middle">209</text></g>
+        </svg>
+      </div>
+      <div class="buy">
+        <div class="qty" aria-label="Number of tickets">
+          <button type="button" id="minus" aria-label="One ticket fewer">&minus;</button>
+          <output id="qty">2</output>
+          <button type="button" id="plus" aria-label="One ticket more">+</button>
+        </div>
+        <button type="button" class="cta" id="buyBtn">Add 2 tickets &middot; $338</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="about" aria-labelledby="how">
+    <h2 id="how">See the view before you pay for it.</h2>
+    <p>Everyone has bought a ticket and then watched a speaker stack all night. This page shows the view from every section before checkout, so people pick seats they will love and venues sell the expensive ones with less doubt.</p>
+    <ol class="steps">
+      <li><b>Claude builds the page</b><span>Claude wrote the map, the view switcher, the prices and the ticket. No code typed by hand.</span></li>
+      <li><b>One photo becomes six views</b><span>We generated the arena once in Higgsfield, then asked for the same stage from six seats. Same lights, same screen, six angles.</span></li>
+      <li><b>Swap in a real venue</b><span>Use the venue's photos from each section, or generate them from a 3D model of the hall.</span></li>
+    </ol>
+    <div class="links">
+      <a class="p" href="/vault/seat-view-prompt.md" download>Download the prompt</a>
+      <a class="s" href="https://www.instagram.com/secretmenu.ai/">Follow @secretmenu.ai</a>
+    </div>
+    <p class="fine">Night Bloom Live and Harbor Arena are made up for this demo. The photos are generated with AI. No real tickets are sold here.</p>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="tkTitle">
+    <div class="shot"><img id="tkImg" src="img/s101.jpg" alt=""><span>Your view</span></div>
+    <div class="tk">
+      <h3 id="tkTitle">Night Bloom Live</h3>
+      <div class="seat"><span id="tkSec">Section 101</span><b id="tkSeats">F 12&ndash;13</b></div>
+      <p>Fri 12 Dec, 20:00, Harbor Arena</p>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+    <div class="tk2">
+      <div class="code" aria-hidden="true"></div>
+      <div>
+        <p><b id="tkTotal">2 &times; $169</b></p>
+        <p>Demo ticket. It looks real, but it is not valid for entry.</p>
+        <button type="button" class="done" id="done">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var data = {
+    'floor-a': {t:'Floor A', s:'Standing, right at the barrier', p:189, left:12, row:'Standing', tag:'Closest to the stage', seats:'Standing'},
+    'floor-b': {t:'Floor B', s:'Standing, back half of the floor', p:129, left:85, row:'Standing', tag:'Big crowd energy', seats:'Standing'},
+    's105': {t:'Section 105', s:'Lower tier, side view', p:149, left:31, row:'Row C–H', tag:'Catwalk passes below', seats:'D 4–5'},
+    's101': {t:'Section 101', s:'Lower tier, dead centre', p:169, left:24, row:'Row F–K', tag:'Whole stage in view', seats:'F 12–13'},
+    's210': {t:'Section 210', s:'Upper tier, back of the arena', p:69, left:140, row:'Row M–T', tag:'Best price', seats:'P 21–22'},
+    'vip':  {t:'VIP Suite', s:'Private suite with a bar', p:420, left:2, row:'Suite 4', tag:'Drinks included', seats:'Suite 4'}
+  };
+  var cur = 's101', qty = 2, front = document.getElementById('imgA'), back = document.getElementById('imgB');
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n){ return '$' + n.toLocaleString('en-US'); }
+  function cta(){ $('buyBtn').textContent = 'Add ' + qty + (qty === 1 ? ' ticket' : ' tickets') + ' · ' + fmt(data[cur].p * qty); }
+  function show(id, instant){
+    var d = data[id]; if (!d) return;
+    cur = id;
+    document.querySelectorAll('.sec[data-id]').forEach(function(g){ g.classList.toggle('on', g.dataset.id === id); g.setAttribute('aria-pressed', g.dataset.id === id); });
+    var src = 'img/' + id + '.jpg';
+    if (instant) { front.src = src; }
+    else {
+      back.src = src; back.classList.remove('out'); back.classList.add('in');
+      front.classList.add('out');
+      var t = front; front = back; back = t;
+      setTimeout(function(){ back.classList.remove('in'); }, 50);
+    }
+    $('vTitle').textContent = d.t; $('vSub').textContent = d.s;
+    $('vPrice').innerHTML = fmt(d.p) + ' <small>each</small>';
+    $('facts').innerHTML = '<li><b>' + d.left + '</b> ' + (d.left === 1 ? 'spot' : 'spots') + ' left</li><li>' + d.row + '</li><li>' + d.tag + '</li>';
+    cta();
+  }
+  document.querySelectorAll('.sec[data-id]').forEach(function(g){
+    g.addEventListener('click', function(){ show(g.dataset.id); });
+    g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(g.dataset.id); } });
+  });
+  $('minus').addEventListener('click', function(){ qty = Math.max(1, qty - 1); $('qty').textContent = qty; cta(); });
+  $('plus').addEventListener('click', function(){ qty = Math.min(8, qty + 1); $('qty').textContent = qty; cta(); });
+  var last = null;
+  $('buyBtn').addEventListener('click', function(){
+    var d = data[cur]; last = document.activeElement;
+    $('tkImg').src = 'img/' + cur + '.jpg'; $('tkSec').textContent = d.t; $('tkSeats').textContent = d.seats;
+    $('tkTotal').textContent = qty + ' × ' + fmt(d.p) + ' = ' + fmt(d.p * qty);
+    $('sheet').hidden = false; $('done').focus();
+  });
+  function close(){ $('sheet').hidden = true; if (last) last.focus(); }
+  $('done').addEventListener('click', close);
+  $('sheet').addEventListener('click', function(e){ if (e.target === this) close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('sheet').hidden) close(); });
+  // preload
+  Object.keys(data).forEach(function(k){ var i = new Image(); i.src = 'img/' + k + '.jpg'; });
+  window.__seat = { show: show, open: function(){ $('buyBtn').click(); }, close: close };
+  if (/[?&]rec\b/.test(location.search)) document.body.classList.add('rec');
+  cta();
+})();
+</script>
+</body>
+</html>
