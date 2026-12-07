@@ -1,0 +1,9 @@
+Fonty v této složce jsou pod SIL Open Font License 1.1 (viz OFL.txt).
+
+- Cormorant Garamond: Copyright 2015 the Cormorant Project Authors
+  (github.com/CatharsisFonts/Cormorant)
+- Archivo Narrow: Copyright 2019 The Archivo Narrow Project Authors
+  (https://github.com/Omnibus-Type/ArchivoNarrow)
+
+Smí se používat, upravovat a přikládat k projektu, nesmí se prodávat jako
+samostatný font.

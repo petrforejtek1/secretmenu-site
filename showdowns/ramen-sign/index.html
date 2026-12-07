@@ -6,52 +6,60 @@
 <title>Showdown 01: can it spell a neon sign? | Secret Menu</title>
 <meta name="description" content="GPT Image 2.6, Nano Banana, Soul 2.0 and FLUX 3 get the same prompt. One try each, every result shown.">
 <link rel="canonical" href="https://getsecretmenu.ai/showdowns/ramen-sign/">
-<meta name="theme-color" content="#0a1033">
+<meta name="theme-color" content="#0B0907">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Same prompt, 4 image models: can it spell a neon sign?">
 <meta property="og:description" content="One try each, every result shown. Which one wins?">
 <meta property="og:image" content="https://getsecretmenu.ai/showdowns/ramen-sign/img/flux.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
-<link rel="preload" href="/fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/CormorantGaramond-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ArchivoNarrow-VF.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Archivo";src:url("/fonts/archivo-wdth.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--ink:#0a1033;--panel:#111a44;--amber:#ffb81c;--paper:#f4efe4;--mute:rgba(244,239,228,.74);--faint:rgba(244,239,228,.5);--hair:rgba(244,239,228,.14);--font:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+@font-face{font-family:"Cormorant Garamond";src:url("/fonts/CormorantGaramond-VF.woff2") format("woff2"),url("/fonts/CormorantGaramond-VF.ttf") format("truetype");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo Narrow";src:url("/fonts/ArchivoNarrow-VF.woff2") format("woff2"),url("/fonts/ArchivoNarrow-VF.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}
+:root{--ink:#0B0907;--smoke:#2A2420;--oxblood:#5A0F1A;--brass:#C8A25B;--brass-dim:#8F7B57;--cream:#F1E8D6;--panel:var(--smoke);--paper:var(--cream);--mute:var(--brass-dim);--faint:var(--brass-dim);--hair:var(--smoke);--font:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--paper);font:400 18px/1.55 var(--font)}
 h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}a{color:inherit}img{display:block;max-width:100%;height:auto}
-:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:6px}
 .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
 .top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.mark{font:900 28px/1 var(--font);font-stretch:62%;color:var(--amber);text-decoration:none}
+.mark{display:block;line-height:0;text-decoration:none}
+.mark img{height:64px;width:auto;display:block}
 .top a.ig{font-size:15px;font-weight:600;color:var(--mute)}
 .kind{font-size:15px;font-weight:700;color:var(--faint)}
-h1{margin-top:10px;font:900 clamp(52px,8.6vw,116px)/.9 var(--font);font-stretch:62%;max-width:13ch}
+h1{margin-top:10px;font:700 clamp(46px,6.2vw,88px)/1 var(--display);max-width:14ch;font-variant-numeric:lining-nums}
 .lead{margin-top:18px;max-width:36em;color:var(--mute)}
-.prompt{margin-top:30px;padding:24px 26px;border-radius:20px;background:var(--panel);border:1px solid rgba(255,184,28,.3);max-width:52em}
-.prompt b{display:block;font-size:14px;font-weight:800;color:var(--amber);letter-spacing:.03em}
+.prompt{margin-top:30px;padding:24px 26px;border-radius:20px;background:var(--panel);border:1px solid var(--brass);max-width:52em}
+.prompt b{display:block;font-size:14px;font-weight:700;color:var(--brass);letter-spacing:.03em}
 .prompt p{margin-top:10px;font-size:19px}
 .grid{margin:44px 0 0;display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .res{border-radius:22px;overflow:hidden;background:var(--panel)}
 .res .im{position:relative}
-.res .im span{position:absolute;left:14px;top:14px;width:54px;height:54px;border-radius:50%;background:var(--amber);color:var(--ink);display:grid;place-items:center;font:900 32px/1 var(--font);font-stretch:70%}
+.res .im span{position:absolute;left:14px;top:14px;width:54px;height:54px;border-radius:50%;background:var(--brass);color:var(--ink);display:grid;place-items:center;font:700 32px/1 var(--display);font-variant-numeric:lining-nums}
 .res .body{padding:16px 18px 20px;display:grid;gap:6px}
-.res h2{font:900 30px/1 var(--font);font-stretch:66%}
-.res .by{font-size:14px;color:var(--faint);font-weight:700}
-.res li{font-size:15.5px;color:var(--mute)}
-.res li::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--c,#2bd67b)}
-.bad{--c:#ff5a5a}.mid{--c:#ffb81c}
+.res h2{font:700 34px/1.05 var(--display)}
+.res .by{font-size:14px;color:var(--brass);font-weight:700}
+.res li{font-size:15.5px;color:var(--cream)}
+.res li::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--c,var(--brass))}
+.bad{--c:#F1E8D6}.mid{--c:#8F7B57}
 .how{margin:56px 0 0;max-width:44em;color:var(--mute)}
-.how h2{color:var(--paper);font:900 40px/.95 var(--font);font-stretch:62%;margin-bottom:12px}
+.how h2{color:var(--cream);font:700 42px/1.05 var(--display);margin-bottom:12px}
 .cta{margin:34px 0 70px;display:flex;flex-wrap:wrap;gap:14px}
-.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;font:800 17px/1 var(--font);text-decoration:none}
-.btn.p{background:var(--amber);color:var(--ink)}.btn.o{border:1.5px solid rgba(244,239,228,.35)}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;font:700 17px/1 var(--font);text-decoration:none}
+.btn.p{background:var(--brass);color:var(--ink)}.btn.p:hover{filter:brightness(1.08)}
+.btn.o{border:1.5px solid var(--brass);color:var(--cream)}.btn.o:hover{background:var(--brass);color:var(--ink)}
 .foot{padding:30px 0 50px;border-top:1px solid var(--hair);font-size:14.5px;color:var(--faint)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top"><a class="mark" href="/">Secret Menu</a><a class="ig" href="https://www.instagram.com/secretmenu.ai/">@secretmenu.ai</a></header>
+  <header class="top"><a class="mark" href="/"><img src="/logo/logo_lockup_brass_on_ink.svg" alt="Secret Menu" width="142" height="64"></a><a class="ig" href="https://www.instagram.com/secretmenu.ai/">@secretmenu.ai</a></header>
   <main>
     <span class="kind">Showdown 01, image models, 30 November 2026</span>
     <h1>Same prompt, four image models.</h1>
